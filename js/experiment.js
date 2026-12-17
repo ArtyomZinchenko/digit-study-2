@@ -66,7 +66,7 @@ URL parameter: id=<SONA survey code>.
   if (mappingVersion === null) mappingVersion = rng.random() < 0.5 ? 1 : 2;
 
   const digitPairs = F.DIGIT_MAPPINGS[mappingVersion];
-  const HAND = { f: 'linke Hand', j: 'rechte Hand' };
+  const HAND = { a: 'linke Hand', l: 'rechte Hand' };
   const MAPPING_HTML = '<table class="fate-mapping">' + F.KEYS.map((k) =>
     `<tr><td>${digitPairs[k][0]} oder ${digitPairs[k][1]}</td><td>=</td><td>Taste <b>${k.toUpperCase()}</b> (${HAND[k]})</td></tr>`
   ).join('') + '</table>';
@@ -245,7 +245,7 @@ URL parameter: id=<SONA survey code>.
         Das Experiment geht automatisch weiter in:<br><span id="cd" class="fate-countdown"></span></p>`;
     };
     const tail = `<div id="cdsoon" style="visibility:hidden"><p class="fate-notice">Gleich geht es weiter!
-      Bitte legen Sie die Zeigefinger auf F und J.</p></div></div>`;
+      Bitte legen Sie die Zeigefinger auf A und L.</p></div></div>`;
     const data = { trial_type_detail: 'break', block: b, break_no: b, break_long: longBreak(b) ? 1 : 0, break_max_s: maxS };
     return [
       message(() => head() + `<p>In ${C.BREAK_MIN_S} Sekunden können Sie mit der Leertaste weitermachen …</p>` + tail, {
@@ -310,7 +310,8 @@ URL parameter: id=<SONA survey code>.
     auf einem farbigen Kreis.</p>
     <p>Ihre Aufgabe: Drücken Sie für die <b>ZIFFER</b> die passende Taste.</p>
     ${MAPPING_HTML}
-    <p>Legen Sie den <b>linken Zeigefinger auf F</b> und den <b>rechten Zeigefinger auf J</b>.</p>
+    <p>Legen Sie den <b>linken Zeigefinger auf A</b> und den <b>rechten Zeigefinger auf L</b>.<br>
+    Bitte benutzen Sie <b>beide Hände</b> (nicht eine Hand für beide Tasten).</p>
     <p>Der Gegenstand und die Farbe des Kreises sind für die Aufgabe unwichtig.<br>
     Bitte antworten Sie <b>so schnell und so genau wie möglich</b>.</p>
     <p>Bitte arbeiten Sie während des gesamten Experiments <b>konzentriert</b>.
@@ -376,7 +377,10 @@ URL parameter: id=<SONA survey code>.
             <option value="right">rechts</option><option value="left">links</option>
             <option value="both">beidhändig</option>
           </select></label></p>
-        <p><label>Haben Sie schon an der Studie „Digit-study“ (Ziffern in farbigen Rahmen, ca. 90 Minuten) teilgenommen?
+        <p><label>Haben Sie bereits an der Online-Studie <b>BRFAA1</b> teilgenommen
+          (Ziffern auf Bildern von Gegenständen in farbigen Rahmen, ca. 90 Minuten)?<br>
+          <i>Das ist <b>kein</b> Ausschlussgrund: Sie können diese Studie in jedem Fall vollständig
+          bearbeiten und erhalten Ihre Gutschrift. Bitte antworten Sie einfach ehrlich.</i><br>
           <select name="prior_study" required>
             <option value="" selected disabled>bitte wählen</option>
             <option value="yes">ja</option><option value="no">nein</option><option value="unsure">weiß nicht</option>

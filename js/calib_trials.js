@@ -12,13 +12,13 @@ prime -> probe, balanced within every block (64 = 8 cells x 2 prime keys x 4).
   // -------------------------------------------------------------------------
   // DESIGN SETTINGS
   // -------------------------------------------------------------------------
-  const KEYS = ['f', 'j'];
+  const KEYS = ['a', 'l'];
 
   // Two digits per key: a repeated response uses the other digit of the pair,
   // so the digit never repeats on consecutive displays.
   const DIGIT_MAPPINGS = {
-    1: { f: [2, 3], j: [7, 8] },
-    2: { f: [7, 8], j: [2, 3] },
+    1: { a: [2, 3], l: [7, 8] },
+    2: { a: [7, 8], l: [2, 3] },
   };
 
   const COLOUR_NAMES = ['red', 'green', 'blue', 'purple'];

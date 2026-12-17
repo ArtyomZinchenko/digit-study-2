@@ -45,7 +45,7 @@ window.CALIB_CONFIG = {
   MIN_HEIGHT: 600,
 
   // --- Data saving and credit (fill in before going live) -----------------------
-  DATAPIPE_EXPERIMENT_ID: '',
+  DATAPIPE_EXPERIMENT_ID: 'flBRC1YNsHpb',
   SONA_COMPLETION_URL: '',
   TEST_KEY_HASH: '160515c92130be6360c73df2c787249b7106034e5459ba91e4455fd09cce9c06',
 

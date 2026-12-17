@@ -13,7 +13,7 @@ var jsPsychCalibDisplay = (function (jspsych) {
     version: '1.0.0',
     parameters: {
       get_display: { type: jspsych.ParameterType.FUNCTION, default: undefined },
-      keys: { type: jspsych.ParameterType.KEYS, default: ['f', 'j'] },
+      keys: { type: jspsych.ParameterType.KEYS, default: ['a', 'l'] },
       deadline_ms: { type: jspsych.ParameterType.INT, default: 2000 },
       feedback_ms: { type: jspsych.ParameterType.INT, default: 1000 },
       text_wrong: { type: jspsych.ParameterType.STRING, default: 'Falsch!' },
