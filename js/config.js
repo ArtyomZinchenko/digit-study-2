@@ -46,7 +46,7 @@ window.CALIB_CONFIG = {
 
   // --- Data saving and credit (fill in before going live) -----------------------
   DATAPIPE_EXPERIMENT_ID: 'flBRC1YNsHpb',
-  SONA_COMPLETION_URL: '',
+  SONA_COMPLETION_URL: 'https://universitaettrier.sona-systems.com/webstudy_credit.aspx?experiment_id=2910&credit_token=d44bf8119dcd459ebcc221d529271628&survey_code=',
   TEST_KEY_HASH: '160515c92130be6360c73df2c787249b7106034e5459ba91e4455fd09cce9c06',
 
   CONTACT: 'zinchenko@uni-trier.de',
