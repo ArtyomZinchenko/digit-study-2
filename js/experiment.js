@@ -400,6 +400,12 @@ URL parameter: id=<SONA survey code>.
     show_progress_bar: true,
     message: '<div class="fate-text"><p>Die Bilder werden geladen, bitte warten …</p></div>',
     max_load_time: 300000,
+    // a single failed image (e.g. a network hiccup) must not block the study: it is loaded
+    // again when needed (the display waits up to 0.5 s and logs image_ready)
+    continue_after_error: true,
+    on_finish: (d) => jsPsych.data.addProperties({
+      preload_failed: (d.failed_images || []).length, preload_timeout: d.timeout ? 1 : 0,
+    }),
     error_message: `<div class="fate-text"><p>Die Bilder konnten nicht geladen werden. Bitte prüfen Sie
       Ihre Internetverbindung und laden Sie die Seite neu.</p></div>`,
   });
