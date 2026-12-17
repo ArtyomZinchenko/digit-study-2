@@ -403,8 +403,9 @@ URL parameter: id=<SONA survey code>.
     // a single failed image (e.g. a network hiccup) must not block the study: it is loaded
     // again when needed (the display waits up to 0.5 s and logs image_ready)
     continue_after_error: true,
+    // (jsPsych's failed_images list stays empty in current browsers; the success flag is reliable)
     on_finish: (d) => jsPsych.data.addProperties({
-      preload_failed: (d.failed_images || []).length, preload_timeout: d.timeout ? 1 : 0,
+      preload_ok: d.success === false ? 0 : 1, preload_timeout: d.timeout ? 1 : 0,
     }),
     error_message: `<div class="fate-text"><p>Die Bilder konnten nicht geladen werden. Bitte prüfen Sie
       Ihre Internetverbindung und laden Sie die Seite neu.</p></div>`,
