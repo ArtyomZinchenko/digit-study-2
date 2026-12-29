@@ -31,6 +31,17 @@ URL parameter: id=<SONA survey code>.
     : TEST_RUN ? C.TEST_RUN_BLOCKS : C.N_BLOCKS;
   const N_PRACTICE = url.has('practice') ? Number(url.get('practice')) : F.N_PRACTICE;
   const BREAK_MAX_OVERRIDE = url.has('breakmax') ? Number(url.get('breakmax')) : null;   // testing only
+  // Tablets: iPads report themselves as a Mac, but Macs have no touch screen
+  const isTablet = /iPad/.test(navigator.userAgent)
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (isTablet) {
+    document.getElementById('fate-loading').remove();
+    document.getElementById('jspsych-target').innerHTML = `<div class="fate-text"><p>Dieses Experiment
+      funktioniert nicht auf einem Tablet oder Smartphone.</p><p>Bitte öffnen Sie den Link erneut an einem
+      <b>Computer oder Laptop mit Tastatur</b>.</p><p>Bei Fragen: ${C.CONTACT}</p></div>`;
+    return;
+  }
+
   const seed = Math.floor(Math.random() * 2 ** 31);
   const rng = F.makeRng(seed);
   const startTime = new Date();
@@ -104,6 +115,7 @@ URL parameter: id=<SONA survey code>.
     user_agent: navigator.userAgent.replace(/[,"]/g, ' '),
     screen_w: screen.width, screen_h: screen.height,
     device_pixel_ratio: window.devicePixelRatio,
+    max_touch_points: navigator.maxTouchPoints,
   });
 
   // A text screen that continues with the space bar
@@ -422,9 +434,31 @@ URL parameter: id=<SONA survey code>.
   });
   timeline.push(fullscreenTrial('Das Experiment läuft im Vollbildmodus. Klicken Sie auf den Knopf, um ihn zu starten.'));
 
+  // Keyboard check: both response keys must be registered once before the instructions
+  let keyHelpTimer = null;
+  F.KEYS.forEach((k, i) => timeline.push(message(`<div class="fate-text"><h3>Tastaturtest (${i + 1} von ${F.KEYS.length})</h3>
+    <p>Bitte drücken Sie die Taste <b>${k.toUpperCase()}</b>.</p>
+    <p id="key-help" class="fate-notice" style="visibility:hidden">Nichts passiert? Ihre Tastatur wird nicht erkannt.
+      Klicken Sie einmal in dieses Fenster und versuchen Sie es erneut.<br>
+      Wenn es weiterhin nicht geht, öffnen Sie den Link bitte an einem anderen Computer
+      (Kontakt: ${C.CONTACT}).</p></div>`, {
+    choices: [k],
+    data: { trial_type_detail: 'key_check', key_check: k },
+    on_load: () => {
+      keyHelpTimer = setTimeout(() => {
+        const h = document.getElementById('key-help');
+        if (h) h.style.visibility = 'visible';
+      }, 8000);
+    },
+    on_finish: () => clearTimeout(keyHelpTimer),
+  })));
+
   timeline.push(message(TEXT_WELCOME));
 
-  // Practice: repeated once if accuracy < PRACTICE_MIN_ACCURACY
+  // Practice: repeated once if accuracy < PRACTICE_MIN_ACCURACY; the main part starts only
+  // after both response keys have been registered during practice
+  const practiceKeys = new Set();
+  const keysWorked = () => AUTO || F.KEYS.every((k) => practiceKeys.has(k));
   timeline.push({
     timeline: [
       message(TEXT_START_PRACTICE, {
@@ -437,14 +471,18 @@ URL parameter: id=<SONA survey code>.
       message(() => {
         const [acc] = state.runner.accuracyAndRt();
         state.practiceGood = acc >= C.PRACTICE_MIN_ACCURACY;
+        state.runner.rows.forEach((row) => { if (row.key) practiceKeys.add(row.key); });
         const last = state.practiceRound >= C.MAX_PRACTICE_ROUNDS;
-        const advice = state.practiceGood || last ? 'Gut gemacht!'
+        const advice = !keysWorked()
+          ? `Die Tasten A und L wurden nicht beide erkannt.<br>Die Übung wird noch einmal wiederholt.<br>
+            Wenn das Problem bleibt, öffnen Sie den Link bitte an einem anderen Computer (Kontakt: ${C.CONTACT}).`
+          : state.practiceGood || last ? 'Gut gemacht!'
           : 'Bitte achten Sie auf die richtige Taste.<br>Die Übung wird noch einmal wiederholt.';
         return `<div class="fate-text"><p>Ergebnis der Übung:</p><p>Richtig: ${acc.toFixed(0)} %</p>
           <p>${advice}</p>${SPACE}</div>`;
       }),
     ],
-    loop_function: () => !state.practiceGood && state.practiceRound < C.MAX_PRACTICE_ROUNDS,
+    loop_function: () => !keysWorked() || (!state.practiceGood && state.practiceRound < C.MAX_PRACTICE_ROUNDS),
   });
 
   timeline.push(message(`<div class="fate-text"><p>Jetzt beginnt das eigentliche Experiment.<br>
